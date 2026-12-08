@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eac3-web-player demo</title>
+<style>
+  :root { color-scheme: dark; --bg: #111316; --panel: #1b1e23; --line: #2c3138; --ink: #e8eaed; --mute: #9aa1ab; --accent: #ffd34d; --ok: #6fd08c; --bad: #ff7a7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 18px 24px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  header p { margin: 0; color: var(--mute); max-width: 80ch; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 20px 24px; }
+  @media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .panel h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--mute); }
+  #drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px; text-align: center; color: var(--mute); cursor: pointer; }
+  #drop.over { border-color: var(--accent); color: var(--ink); }
+  button, input { font: inherit; color: var(--ink); background: #262a31; border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; }
+  button { cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--accent); outline: none; }
+  button[aria-pressed="true"] { background: var(--accent); color: #111; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .row input { flex: 1; min-width: 0; }
+  #films { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow: auto; }
+  #films button { font-size: 13px; padding: 5px 9px; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+  dt { color: var(--mute); }
+  dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  #tracks { display: grid; gap: 6px; }
+  #tracks button { text-align: left; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 13px; background: #2b3038; }
+  .badge.ready { background: #1f3a29; color: var(--ok); }
+  .badge.error { background: #3d2020; color: var(--bad); }
+  #error { color: var(--bad); margin-top: 8px; }
+  .note { color: var(--mute); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>eac3-web-player demo</h1>
+  <p>Plays MKV and MP4 films in this browser. AC-3 and E-AC-3 sound the browser cannot play is decoded here and played as FLAC; the picture is passed through untouched. Nothing is converted by any server.</p>
+</header>
+<main>
+  <section>
+    <video id="v" controls playsinline></video>
+    <div class="panel" style="margin-top:14px">
+      <h2>What the player is doing</h2>
+      <dl>
+        <dt>State</dt><dd><span id="state" class="badge">no film</span></dd>
+        <dt>Film</dt><dd id="film">—</dd>
+        <dt>Picture</dt><dd id="picture">—</dd>
+        <dt>Sound</dt><dd id="sound">—</dd>
+        <dt>Buffered ahead</dt><dd id="ahead">—</dd>
+        <dt>Stream rate</dt><dd id="rate">—</dd>
+        <dt>Restarts</dt><dd id="restarts">—</dd>
+      </dl>
+      <div id="error" hidden></div>
+      <div class="row" id="retryRow" hidden><button id="retry">Retry</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Open a film from this computer</h2>
+      <div id="drop" tabindex="0" role="button" aria-label="Choose a film file">Drop an MKV or MP4 film here, or click to choose one</div>
+      <input id="file" type="file" accept=".mkv,.mp4,.m4v,.webm,video/*" hidden>
+      <p class="note">The file is read by this page only; it is not uploaded anywhere.</p>
+    </div>
+    <div class="panel">
+      <h2>Or a web address</h2>
+      <div class="row" style="margin-top:0">
+        <input id="url" type="url" placeholder="http://…/film.mkv" aria-label="Film address">
+        <button id="openUrl">Open</button>
+      </div>
+      <p class="note">The server must allow range requests from this page (CORS).</p>
+    </div>
+    <div class="panel">
+      <h2>Sound tracks</h2>
+      <div id="tracks"><span class="note">Open a film first.</span></div>
+    </div>
+    <div class="panel">
+      <h2>Test films</h2>
+      <div id="films"><span class="note">Loading…</span></div>
+    </div>
+  </aside>
+</main>
+<script type="module" src="./demo.ts"></script>
+</body>
+</html>

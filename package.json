@@ -1,0 +1,90 @@
+{
+  "name": "eac3-web-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Play MKV/MP4 films with AC-3 / E-AC-3 sound in the browser with no conversion on the server: the picture is copied into MSE, the sound is decoded in WebAssembly and re-packed as FLAC.",
+  "license": "MIT",
+  "author": "NadavM-Eng",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NadavM-Eng/eac3-web-player.git"
+  },
+  "homepage": "https://github.com/NadavM-Eng/eac3-web-player#readme",
+  "bugs": {
+    "url": "https://github.com/NadavM-Eng/eac3-web-player/issues"
+  },
+  "keywords": [
+    "ac3",
+    "eac3",
+    "e-ac-3",
+    "mse",
+    "media source extensions",
+    "matroska",
+    "mkv",
+    "mp4",
+    "flac",
+    "webassembly",
+    "video player",
+    "jellyfin"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./support": {
+      "types": "./dist/types/support.d.ts",
+      "import": "./dist/support.js",
+      "default": "./dist/support.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "support": [
+        "./dist/types/support.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "THIRD-PARTY.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "media": "node tools/make-media.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test --project=edge",
+    "lint": "oxlint src tools test",
+    "dev": "vite",
+    "privacy": "node tools/privacy-check.mjs --all",
+    "demo": "vite --open /demo.html",
+    "setup": "git config core.hooksPath .githooks && node tools/quiet-browsers.mjs",
+    "test:browser:all": "playwright test"
+  },
+  "dependencies": {
+    "@mediabunny/ac3": "1.66.5",
+    "@mediabunny/flac-encoder": "1.66.5"
+  },
+  "peerDependencies": {
+    "mediabunny": ">=1.66.5 <2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "mediabunny": "1.66.5",
+    "oxlint": "1.90.0",
+    "typescript": "~7.0.2",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

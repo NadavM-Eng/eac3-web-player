@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+# generated and real test media: never committed (real films must never leave the machine)
+media/
+test-results/
+playwright-report/
+.output/
+*.log
+.env*
+# private words for tools/privacy-check.mjs
+.privacy-local
