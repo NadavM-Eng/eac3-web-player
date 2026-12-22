@@ -3,6 +3,13 @@
 All notable changes. Versions follow [Semantic Versioning](https://semver.org/); what version 1 keeps compatible is listed under
 "Stability" in the README.
 
+## 1.0.1 (2026-12-22)
+
+- Fixed: sound copied from Matroska files that keep several frames in one block (Opus as mkvmerge writes it) crackled,
+  broke up or went silent for good, from a moment that depended on where playback, a seek or a track switch started.
+  Mediabunny 1.66.5 gave the last frames of a cluster no duration and then stretched every later packet; both are
+  fixed there in 1.66.7. The codec packages move to 1.66.8 and the `mediabunny` peer is now `>=1.66.7 <2`.
+
 ## 1.0.0 (2026-12-08)
 
 First public release.

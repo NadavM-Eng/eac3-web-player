@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { laceAudio } from './lace.mjs'
 
 const OUT = 'media'
 const THREADS = '4' // the machine is in use: keep each encode small
@@ -23,7 +24,9 @@ const BEEP_S = 0.02
 /** channel count of the extra ffmpeg layouts used for the layout tests */
 const EXTRA_LAYOUTS = { '3.0': 3, '2.1': 3, quad: 4, '4.0': 4, '4.1': 5, '5.0': 5 }
 
-function audioSource(layout, seconds, noise) {
+function audioSource(layout, seconds, noise, tone) {
+  // one steady tone: any click, hole or wrong track shows (each track at its own pitch)
+  if (tone) return ['-f', 'lavfi', '-i', `aevalsrc=0.2*sin(2*PI*${tone}*t)|0.2*sin(2*PI*${tone}*t):c=stereo:s=48000:d=${seconds}`]
   if (EXTRA_LAYOUTS[layout]) {
     const exprs = Array.from({ length: EXTRA_LAYOUTS[layout] }, (_, i) => `0.5*sin(2*PI*${1000 + 250 * i}*t)*lt(mod(t\\,1)\\,${BEEP_S})`)
     return ['-f', 'lavfi', '-i', `aevalsrc=${exprs.join('|')}:c=${layout}:s=48000:d=${seconds}`]
@@ -78,6 +81,9 @@ const FILES = [
   { name: 'h264-eac3-gap', ext: 'mkv', s: 20, v: H264(50), a: [{ layout: 'stereo', c: EAC3(192) }], bsf: 'noise=drop=between(pts*tb\\,8\\,8.99)' },
   // three damaged sound frames (bytes changed in place at 10.0, 10.5 and 15.0 s): FFmpeg cannot decode them
   { name: 'h264-eac3-51-corrupt', ext: 'mkv', s: 30, v: H264(50), a: [{ layout: '5.1', c: EAC3(640) }], bsf: 'noise=amount=if(between(pts*tb\\,10\\,10.031)+between(pts*tb\\,10.5\\,10.531)+between(pts*tb\\,15\\,15.031)\\,4\\,0)' },
+  // two Opus tracks, eight frames to a block (as mkvmerge writes them) and no default duration: the last frames of a
+  // cluster carry no time of their own
+  { name: 'h264-opus-laced-2tracks', ext: 'mkv', s: 40, v: H264(50), lace: 8, a: [440, 660].map((tone) => ({ layout: 'stereo', tone, c: ['-c:a', 'libopus', '-b:a', '96k'] })) },
   // a picture with no sound track
   { name: 'h264-video-only', ext: 'mkv', s: 20, v: H264(50), a: [] },
   { name: 'mp4-h264-eac3-51', ext: 'mp4', s: 30, v: H264(50), a: [{ layout: '5.1', c: EAC3(640) }] },
@@ -105,7 +111,7 @@ function make(f) {
   if (f.parts) return makeJoined(f)
   const out = join(OUT, `${f.name}.${f.ext}`)
   const args = ['-hide_banner', '-loglevel', 'error', '-y', '-threads', THREADS, ...videoSource(f.size ?? '640x360', 25, f.s, f.vnoise)]
-  for (const t of f.a) args.push(...audioSource(t.layout, f.s, t.noise))
+  for (const t of f.a) args.push(...audioSource(t.layout, f.s, t.noise, t.tone))
   args.push('-map', '0:v')
   f.a.forEach((_, i) => args.push('-map', `${i + 1}:a`))
   args.push(...f.v)
@@ -116,8 +122,11 @@ function make(f) {
   // a bitstream filter on the sound (damage made on purpose)
   if (f.bsf) args.push('-bsf:a', f.bsf)
   if (f.ext === 'mp4') args.push('-movflags', '+faststart')
+  // lacing changes the clusters, so their checksums are left out
+  if (f.lace) args.push('-write_crc32', '0')
   args.push(out)
   execFileSync('ffmpeg', args, { stdio: 'inherit' })
+  if (f.lace) laceAudio(out, f.a.map((_, i) => i + 2), f.lace)
   return out
 }
 

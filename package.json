@@ -1,6 +1,6 @@
 {
   "name": "eac3-web-player",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Play MKV/MP4 films with AC-3 / E-AC-3 sound in the browser with no conversion on the server: the picture is copied into MSE, the sound is decoded in WebAssembly and re-packed as FLAC.",
   "license": "MIT",
@@ -72,16 +72,16 @@
     "test:browser:all": "playwright test"
   },
   "dependencies": {
-    "@mediabunny/ac3": "1.66.5",
-    "@mediabunny/flac-encoder": "1.66.5"
+    "@mediabunny/ac3": "1.66.8",
+    "@mediabunny/flac-encoder": "1.66.8"
   },
   "peerDependencies": {
-    "mediabunny": ">=1.66.5 <2"
+    "mediabunny": ">=1.66.7 <2"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",
-    "mediabunny": "1.66.5",
+    "mediabunny": "1.66.8",
     "oxlint": "1.90.0",
     "typescript": "~7.0.2",
     "vite": "8.3.6",

@@ -55,11 +55,11 @@ sound-only files are reported as `demux`.
 From the [latest GitHub release](https://github.com/NadavM-Eng/eac3-web-player/releases/latest) (no build needed):
 
 ```
-npm install https://github.com/NadavM-Eng/eac3-web-player/releases/download/v1.0.0/eac3-web-player-1.0.0.tgz
+npm install https://github.com/NadavM-Eng/eac3-web-player/releases/download/v1.0.1/eac3-web-player-1.0.1.tgz
 ```
 
 npm then installs from the npm registry `@mediabunny/ac3` and `@mediabunny/flac-encoder`, and `mediabunny` as a peer
-dependency (npm 7 and later install it by itself; an app that already uses Mediabunny 1.66.5 or later shares its own
+dependency (npm 7 and later install it by itself; an app that already uses Mediabunny 1.66.7 or later shares its own
 copy, so the codecs register where the player looks for them). The package is ES modules with TypeScript types for
 the `bundler`, `node16` and `nodenext` module resolutions. It works with any bundler that handles dynamic `import()`;
 it is used in production with Vite.
